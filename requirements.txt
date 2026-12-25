@@ -1,0 +1,12 @@
+psycopg[binary]>=3.2,<4
+fastapi
+uvicorn
+fastembed>=0.4
+fastmcp>=2,<3
+langgraph
+langchain-google-genai
+python-dotenv
+openai
+langfuse>=3,<4
+deepeval
+ollama

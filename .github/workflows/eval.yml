@@ -1,0 +1,19 @@
+name: retrieval-regression
+on: [push, pull_request]
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env: {POSTGRES_USER: triage, POSTGRES_PASSWORD: triage_local_only, POSTGRES_DB: triage}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U triage" --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -r requirements.txt
+      - run: psql postgresql://triage:triage_local_only@127.0.0.1:5432/triage -v ON_ERROR_STOP=1 -f db/init.sql
+      - run: python scripts/seed.py && python -c "from app.tools import index; index()"
+      - run: RETRIEVAL_ONLY=1 python -m evals.run
